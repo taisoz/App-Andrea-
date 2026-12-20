@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ECEEF2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#08090B" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("spese-tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -159,6 +160,16 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .row.paid{opacity:.72}
 .addbtn.dash{background:none;color:var(--muted);box-shadow:none;border:2px dashed var(--line-strong)}
 .tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Interruttore modalità notte */
+.top-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.tsw{width:52px;height:30px;border-radius:99px;border:0;padding:3px;background:var(--line-strong);display:flex;align-items:center;justify-content:flex-start;transition:background .2s;position:relative}
+.tsw[aria-checked="true"]{background:var(--gold);justify-content:flex-end}
+.tsw .knob{width:24px;height:24px;border-radius:50%;background:#fff;color:#7a5a00;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tsw .knob svg{width:15px;height:15px}
+.tsw::before{content:"";position:absolute;inset:-7px -2px}
+.ver{text-align:center;padding:4px 0 8px}
+.top-r .avail{margin:0}
 
 /* Mesi passati */
 .mcard{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -335,6 +346,15 @@ body{margin:0}
   function byProm(a,b){return String(a.mese||'').localeCompare(String(b.mese||''))||(a.ts||0)-(b.ts||0)}
   function totals(){var pi=voci.filter(isPaid);return{totE:sum(entrate),tot:sum(voci),paidSum:sum(pi),cardSum:sum(carta),paidCount:pi.length}}
 
+  function isDarkNow(){var a=document.documentElement.getAttribute('data-theme');return a?a==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+  function setTheme(dark){
+    var t=dark?'dark':'light';document.documentElement.setAttribute('data-theme',t);
+    try{localStorage.setItem('spese-tema',t)}catch(e){}
+    try{var m=document.querySelectorAll('meta[name=theme-color]');for(var i=0;i<m.length;i++)m[i].setAttribute('content',dark?'#08090B':'#ECEEF2');m[0]&&m[0].removeAttribute('media')}catch(e){}
+  }
+  var MOON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>';
+  var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  function themeSwitch(){var d=isDarkNow();return '<button class="tsw" type="button" role="switch" aria-checked="'+d+'" data-theme-toggle aria-label="Modalità notte"><span class="knob">'+(d?MOON:SUN)+'</span></button>'}
   function allCats(){
     var out=[];voci.forEach(function(v){var c=v.cat||'Altro';if(out.indexOf(c)<0)out.push(c)});
     sezioni.slice().sort(byOrder).forEach(function(z){if(z.nome&&out.indexOf(z.nome)<0)out.push(z.nome)});
@@ -434,7 +454,7 @@ body{margin:0}
   function backupCard(){
     return '<section class="sum"><span class="label">Copia di sicurezza</span><p class="hint">I tuoi dati sono solo su questo telefono. Salva ogni tanto una copia: ti serve se cambi telefono o se cancelli i dati di Safari.</p><div class="pair"><button class="btn plain" data-export>Esporta</button><button class="btn plain" data-import>Importa</button></div></section>';
   }
-  function viewPassati(T,top){return viewPassati0(T,top)+backupCard()}
+  function viewPassati(T,top){return viewPassati0(T,top)+backupCard()+'<p class="hint ver">Versione 3 dell\'app</p>'}
   function viewPassati0(T,top){
     var now=new Date(),key=monthKey(),name=MESI[now.getMonth()],already=!!find(mesi,key);
     var html=top('Mesi passati',mesi.length?mesi.length+(mesi.length===1?' mese salvato':' mesi salvati'):'Ancora nessun mese salvato');
@@ -561,16 +581,16 @@ body{margin:0}
   }
   function render(){
     if(editor)return; /* durante la modifica la pagina non si ridisegna */
-    var sig=JSON.stringify([tab,voci,entrate,carta,mesi,promemoria,vociReady,entrateReady,cartaReady,mesiReady,promReady,sezioni,sezReady,slow,noDb,armed,selM,showTable]);
+    var sig=JSON.stringify([isDarkNow(),tab,voci,entrate,carta,mesi,promemoria,vociReady,entrateReady,cartaReady,mesiReady,promReady,sezioni,sezReady,slow,noDb,armed,selM,showTable]);
     if(sig===lastSig)return;
     lastSig=sig;
     markTabs();
-    var now=new Date(),plain=function(t,p){return '<div class="top"><div class="top-l"><h1>'+t+'</h1>'+(p?'<p>'+p+'</p>':'')+'</div></div>'};
+    var now=new Date(),plain=function(t,p){return '<div class="top"><div class="top-l"><h1>'+t+'</h1>'+(p?'<p>'+p+'</p>':'')+'</div><div class="top-r">'+themeSwitch()+'</div></div>'};
     if(noDb){app.innerHTML=plain(cap(MESI[now.getMonth()])+' '+now.getFullYear())+'<p class="note">Qui non posso salvare i dati. Apri la pagina dall\'app Claude, dove le tue spese restano memorizzate.</p>';return}
     if(!(vociReady&&entrateReady&&cartaReady&&mesiReady&&promReady&&sezReady)){app.innerHTML=plain(cap(MESI[now.getMonth()])+' '+now.getFullYear(),slow?'Non riesco ancora a raggiungere i tuoi dati. Controlla la connessione.':'Carico le tue spese…');return}
     var T=totals(),disp=T.totE-T.paidSum-T.cardSum;
     var avail='<div class="avail"><span class="label">Disponibile</span><b class="num'+(T.totE>0&&disp<0?' neg':'')+'">'+(T.totE>0?money(disp):'—')+'</b></div>';
-    var top=function(t,p){return '<div class="top"><div class="top-l"><h1>'+t+'</h1><p>'+p+'</p></div>'+avail+'</div>'};
+    var top=function(t,p){return '<div class="top"><div class="top-l"><h1>'+t+'</h1><p>'+p+'</p></div><div class="top-r">'+themeSwitch()+avail+'</div></div>'};
     app.innerHTML=tab==='passati'?viewPassati(T,top):tab==='rate'?viewRate(T,top):tab==='anno'?viewAnno(T,top):viewMese(T,top);
     var cats=allCats();
     document.getElementById('cats').innerHTML=cats.map(function(c){return '<option value="'+esc(c)+'">'}).join('');
@@ -783,6 +803,7 @@ body{margin:0}
     if((el=e.target.closest('[data-edit]'))){openEditor({kind:'voce',id:el.dataset.edit},el);return}
     if((el=e.target.closest('[data-edit-inc]'))){openEditor({kind:'entrata',id:el.dataset.editInc},el);return}
     if((el=e.target.closest('[data-add]'))){openEditor({kind:'voce',cat:el.dataset.add},el);return}
+    if(e.target.closest('[data-theme-toggle]')){setTheme(!isDarkNow());lastSig=null;render();return}
     if((el=e.target.closest('[data-edit-sez]'))){openEditor({kind:'sez',nome:el.dataset.editSez},el);return}
     if((el=e.target.closest('[data-newsez]'))){openEditor({kind:'sez'},el);return}
     if((el=e.target.closest('[data-newcat]'))){openEditor({kind:'voce'},el);return}
