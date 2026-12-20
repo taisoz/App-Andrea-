@@ -421,8 +421,7 @@ body{margin:0}
       '<div class="tiles"><div class="tile"><span class="label">Pagato</span><b class="num">'+money(T.paidSum)+'</b></div>'+
       '<div class="tile"><span class="label">Da pagare</span><b class="num">'+money(T.tot-T.paidSum)+'</b></div>'+
       '<div class="tile"><span class="label">Con carta</span><b class="num">'+money(T.cardSum)+'</b></div>'+
-      (T.totE>0?'<div class="tile"><span class="label">Fine mese</span><b class="num '+(resta<0?'neg':'pos')+'">'+money(resta)+'</b></div>'+
-        '<div class="tile"><span class="label">Al giorno</span><b class="num">'+money(Math.max(0,resta)/daysLeft)+'</b><small>ancora '+daysLeft+(daysLeft===1?' giorno':' giorni')+'</small></div>':'')+'</div>'+
+      (T.totE>0?'<div class="tile"><span class="label">Al giorno</span><b class="num">'+money(Math.max(0,resta)/daysLeft)+'</b><small>ancora '+daysLeft+(daysLeft===1?' giorno':' giorni')+'</small></div>':'')+'</div>'+
       (T.totE>0?'':'<p class="hint">Inserisci il tuo stipendio nelle entrate per vedere quanto ti resta.</p>')+'</section>';
 
     html+='<div class="btnrow"><button class="addbtn" data-newcat>+ Spesa fissa</button><button class="addbtn alt" data-newcarta>+ Con carta</button></div>';
@@ -476,7 +475,7 @@ body{margin:0}
   function backupCard(){
     return '<section class="sum"><span class="label">Copia di sicurezza</span><p class="hint">I tuoi dati sono solo su questo telefono. Salva ogni tanto una copia: ti serve se cambi telefono o se cancelli i dati di Safari.</p><div class="pair"><button class="btn plain" data-export>Esporta</button><button class="btn plain" data-import>Importa</button></div></section>';
   }
-  function viewPassati(T,top){return viewPassati0(T,top)+backupCard()+'<p class="hint ver">Versione 4 dell\'app</p>'}
+  function viewPassati(T,top){return viewPassati0(T,top)+backupCard()+'<p class="hint ver">Versione 6 dell\'app</p>'}
   function viewPassati0(T,top){
     var now=new Date(),key=monthKey(),name=MESI[now.getMonth()],already=!!find(mesi,key);
     var html=top('Mesi passati',mesi.length?mesi.length+(mesi.length===1?' mese salvato':' mesi salvati'):'Ancora nessun mese salvato');
@@ -610,8 +609,8 @@ body{margin:0}
     var now=new Date(),plain=function(t,p){return '<div class="top"><div class="top-l"><h1>'+t+'</h1>'+(p?'<p>'+p+'</p>':'')+'</div><div class="top-r">'+themeSwitch()+'</div></div>'};
     if(noDb){app.innerHTML=plain(cap(MESI[now.getMonth()])+' '+now.getFullYear())+'<p class="note">Qui non posso salvare i dati. Apri la pagina dall\'app Claude, dove le tue spese restano memorizzate.</p>';return}
     if(!(vociReady&&entrateReady&&cartaReady&&mesiReady&&promReady&&sezReady&&pigReady)){app.innerHTML=plain(cap(MESI[now.getMonth()])+' '+now.getFullYear(),slow?'Non riesco ancora a raggiungere i tuoi dati. Controlla la connessione.':'Carico le tue spese…');return}
-    var T=totals(),disp=T.totE-T.paidSum-T.cardSum;
-    var avail='<div class="avail"><span class="label">Disponibile</span><b class="num'+(T.totE>0&&disp<0?' neg':'')+'">'+(T.totE>0?money(disp):'—')+'</b></div>';
+    var T=totals(),disp=T.totE-T.tot-T.cardSum;
+    var avail='<div class="avail"><span class="label">Disponibile</span><b class="num'+(T.totE>0?(disp<0?' neg':' pos'):'')+'">'+(T.totE>0?money(disp):'—')+'</b></div>';
     var top=function(t,p){return '<div class="top"><div class="top-l"><h1>'+t+'</h1><p>'+p+'</p></div><div class="top-r">'+themeSwitch()+'<div class="top-r2">'+piggyBtn()+avail+'</div></div></div>'};
     app.innerHTML=tab==='passati'?viewPassati(T,top):tab==='rate'?viewRate(T,top):tab==='anno'?viewAnno(T,top):viewMese(T,top);
     var cats=allCats();
