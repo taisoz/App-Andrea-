@@ -1,6 +1,6 @@
 {
- "name": "Spese mensili",
- "short_name": "Spese",
+ "name": "MioSaldo",
+ "short_name": "MioSaldo",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

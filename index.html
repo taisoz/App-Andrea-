@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Spese mensili</title>
+<title>MioSaldo</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Spese">
+<meta name="apple-mobile-web-app-title" content="MioSaldo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ECEEF2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#08090B" media="(prefers-color-scheme: dark)">
@@ -171,6 +171,18 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .ver{text-align:center;padding:4px 0 8px}
 .top-r .avail{margin:0}
 
+/* Introduzione e nome dell'app */
+#splash{position:fixed;inset:0;z-index:100;background:#12213A;color:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
+#splash.out{opacity:0;pointer-events:none}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center;animation:spIn .6s ease both}
+.sp-in svg{width:112px;height:112px;border-radius:26px}
+.sp-in h1{font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:-.03em;margin:6px 0 0}
+.sp-in p{margin:0;font-size:15px;color:#A9B8CF;max-width:260px}
+@keyframes spIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sp-in{animation:none}#splash{transition:none}}
+.brand{display:flex;align-items:center;gap:8px;padding:0 2px;font-family:var(--font-display);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand svg{width:26px;height:26px;border-radius:8px;flex:none}
+
 /* Salvadanaio */
 .top-r2{display:flex;gap:8px;align-items:stretch}
 .pig{width:58px;border:0;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px;color:var(--ink)}
@@ -258,6 +270,14 @@ body{margin:0}
 </style>
 </head>
 <body>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#12213A"/><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43DBA0"/><stop offset="1" stop-color="#0E9A6A"/></linearGradient></defs>
+<circle cx="256" cy="256" r="152" fill="url(#g3)"/>
+<text x="256" y="262" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="196" fill="#12213A">€</text>
+<circle cx="378" cy="378" r="64" fill="#F0B400" stroke="#12213A" stroke-width="14"/>
+<path d="M349 379l21 21 40-44" fill="none" stroke="#1A1300" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>MioSaldo</h1><p>Le tue spese del mese, sempre sotto controllo.</p></div></div>
+<script>(function(){var s=document.getElementById("splash");try{if(sessionStorage.getItem("spese-intro")){s.remove();return}sessionStorage.setItem("spese-intro","1")}catch(e){}
+function go(){s.classList.add("out");setTimeout(function(){s.remove()},500)}
+s.addEventListener("click",go);setTimeout(go,1500)})()</script>
 <p class="toast" id="toast" role="status" hidden></p>
 <main id="app" aria-live="polite"><div class="top"><div class="top-l"><h1>Spese mensili</h1><p>Carico le tue spese…</p></div></div></main>
 <nav class="tabbar" id="tabbar" aria-label="Sezioni">
@@ -374,6 +394,7 @@ body{margin:0}
   var MOON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>';
   var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
   function themeSwitch(){var d=isDarkNow();return '<button class="tsw" type="button" role="switch" aria-checked="'+d+'" data-theme-toggle aria-label="Modalità notte"><span class="knob">'+(d?MOON:SUN)+'</span></button>'}
+  var BRAND='<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#12213A"/><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43DBA0"/><stop offset="1" stop-color="#0E9A6A"/></linearGradient></defs><circle cx="256" cy="256" r="152" fill="url(#g4)"/><text x="256" y="262" text-anchor="middle" dominant-baseline="central" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="196" fill="#12213A">€</text><circle cx="378" cy="378" r="64" fill="#F0B400" stroke="#12213A" stroke-width="14"/><path d="M349 379l21 21 40-44" fill="none" stroke="#1A1300" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var PIG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 12.6C4.6 9.2 7.6 7 11.6 7c1.4 0 2.7.3 3.8.8l2.2-1.5.2 3c1.3.8 1.9 1.9 1.9 3.3 0 1.3-.7 2.5-2 3.3v2.6h-2.7v-1.8H9.3v1.8H6.6v-2.9c-1.3-.8-2-1.8-2-3z"/><path d="M19.6 11.6h1.6v2.8h-1.6"/><path d="M10 9.8h3.6"/><path d="M4.7 11.4c-1.1-.3-1.8.2-1.8 1"/><circle cx="16" cy="11.4" r=".5" fill="currentColor"/></svg>';
   var fmt0=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
   function piggyBtn(){return '<button class="pig" type="button" data-pig aria-label="Salvadanaio: '+esc(money(pig))+'">'+PIG+'<b class="num">'+esc(fmt0.format(pig))+'</b></button>'}
@@ -408,6 +429,7 @@ body{margin:0}
     var pct=T.tot>0?Math.min(100,T.paidSum/T.tot*100):0;
     var html=top(cap(MESI[now.getMonth()])+' '+now.getFullYear(),T.paidCount+' di '+voci.length+' voci pagate');
 
+    html+='<div class="brand">'+BRAND+'<span>MioSaldo</span></div>';
     html+='<section class="income" aria-label="Entrate"><div class="income-head"><span class="label">Entrate</span><span class="income-total num">'+money(T.totE)+'</span></div><ul class="inc-list">';
     entrate.forEach(function(e){
       var has=+e.importo>0;
@@ -475,7 +497,7 @@ body{margin:0}
   function backupCard(){
     return '<section class="sum"><span class="label">Copia di sicurezza</span><p class="hint">I tuoi dati sono solo su questo telefono. Salva ogni tanto una copia: ti serve se cambi telefono o se cancelli i dati di Safari.</p><div class="pair"><button class="btn plain" data-export>Esporta</button><button class="btn plain" data-import>Importa</button></div></section>';
   }
-  function viewPassati(T,top){return viewPassati0(T,top)+backupCard()+'<p class="hint ver">Versione 6 dell\'app</p>'}
+  function viewPassati(T,top){return viewPassati0(T,top)+backupCard()+'<p class="hint ver">Versione 7 dell\'app</p>'}
   function viewPassati0(T,top){
     var now=new Date(),key=monthKey(),name=MESI[now.getMonth()],already=!!find(mesi,key);
     var html=top('Mesi passati',mesi.length?mesi.length+(mesi.length===1?' mese salvato':' mesi salvati'):'Ancora nessun mese salvato');
