@@ -182,6 +182,9 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 @media (prefers-reduced-motion:reduce){.sp-in{animation:none}#splash{transition:none}}
 .brand{display:flex;align-items:center;gap:8px;padding:0 2px;font-family:var(--font-display);font-weight:800;font-size:16px;letter-spacing:-.02em}
 .brand svg{width:26px;height:26px;border-radius:8px;flex:none}
+.top h1.brandh{display:flex;align-items:center;gap:8px;font-size:22px;white-space:nowrap;overflow-wrap:normal}
+.top p.brandm{font-size:15px;font-weight:600;color:var(--ink);margin:8px 0 0}
+.brandh svg{width:42px;height:42px;border-radius:12px;flex:none}
 
 /* Salvadanaio */
 .top-r2{display:flex;gap:8px;align-items:stretch}
@@ -427,9 +430,8 @@ s.addEventListener("click",go);setTimeout(go,1500)})()</script>
   function viewMese(T,top){
     var now=new Date(),resta=T.totE-T.tot-T.cardSum,daysLeft=daysInMonth()-now.getDate()+1;
     var pct=T.tot>0?Math.min(100,T.paidSum/T.tot*100):0;
-    var html=top(cap(MESI[now.getMonth()])+' '+now.getFullYear(),T.paidCount+' di '+voci.length+' voci pagate');
+    var html=top('__brand__','');
 
-    html+='<div class="brand">'+BRAND+'<span>MioSaldo</span></div>';
     html+='<section class="income" aria-label="Entrate"><div class="income-head"><span class="label">Entrate</span><span class="income-total num">'+money(T.totE)+'</span></div><ul class="inc-list">';
     entrate.forEach(function(e){
       var has=+e.importo>0;
@@ -438,7 +440,7 @@ s.addEventListener("click",go);setTimeout(go,1500)})()</script>
     });
     html+='</ul><button class="ghost" data-add-inc>+ Aggiungi entrata</button></section>';
 
-    html+='<section class="sum" aria-label="Riepilogo"><div class="sum-head"><span class="label">Avanzamento</span><span class="num">'+Math.round(pct)+'% pagato</span></div>'+
+    html+='<section class="sum" aria-label="Riepilogo"><div class="sum-head"><span class="label">'+esc(MESI[now.getMonth()])+' · '+T.paidCount+' di '+voci.length+' pagate</span><span class="num">'+Math.round(pct)+'%</span></div>'+
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'" aria-label="Quota pagata"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
       '<div class="tiles"><div class="tile"><span class="label">Pagato</span><b class="num">'+money(T.paidSum)+'</b></div>'+
       '<div class="tile"><span class="label">Da pagare</span><b class="num">'+money(T.tot-T.paidSum)+'</b></div>'+
@@ -497,7 +499,7 @@ s.addEventListener("click",go);setTimeout(go,1500)})()</script>
   function backupCard(){
     return '<section class="sum"><span class="label">Copia di sicurezza</span><p class="hint">I tuoi dati sono solo su questo telefono. Salva ogni tanto una copia: ti serve se cambi telefono o se cancelli i dati di Safari.</p><div class="pair"><button class="btn plain" data-export>Esporta</button><button class="btn plain" data-import>Importa</button></div></section>';
   }
-  function viewPassati(T,top){return viewPassati0(T,top)+backupCard()+'<p class="hint ver">Versione 7 dell\'app</p>'}
+  function viewPassati(T,top){return viewPassati0(T,top)+backupCard()+'<p class="hint ver">Versione 9 dell\'app</p>'}
   function viewPassati0(T,top){
     var now=new Date(),key=monthKey(),name=MESI[now.getMonth()],already=!!find(mesi,key);
     var html=top('Mesi passati',mesi.length?mesi.length+(mesi.length===1?' mese salvato':' mesi salvati'):'Ancora nessun mese salvato');
@@ -633,7 +635,7 @@ s.addEventListener("click",go);setTimeout(go,1500)})()</script>
     if(!(vociReady&&entrateReady&&cartaReady&&mesiReady&&promReady&&sezReady&&pigReady)){app.innerHTML=plain(cap(MESI[now.getMonth()])+' '+now.getFullYear(),slow?'Non riesco ancora a raggiungere i tuoi dati. Controlla la connessione.':'Carico le tue spese…');return}
     var T=totals(),disp=T.totE-T.tot-T.cardSum;
     var avail='<div class="avail"><span class="label">Disponibile</span><b class="num'+(T.totE>0?(disp<0?' neg':' pos'):'')+'">'+(T.totE>0?money(disp):'—')+'</b></div>';
-    var top=function(t,p){return '<div class="top"><div class="top-l"><h1>'+t+'</h1><p>'+p+'</p></div><div class="top-r">'+themeSwitch()+'<div class="top-r2">'+piggyBtn()+avail+'</div></div></div>'};
+    var top=function(t,p){return '<div class="top"><div class="top-l">'+(t==='__brand__'?'<h1 class="brandh">'+BRAND+'<span>MioSaldo</span></h1><p class="brandm">'+esc(cap(MESI[now.getMonth()])+' '+now.getFullYear())+'</p>':'<h1>'+t+'</h1><p>'+p+'</p>')+'</div><div class="top-r">'+themeSwitch()+'<div class="top-r2">'+piggyBtn()+avail+'</div></div></div>'};
     app.innerHTML=tab==='passati'?viewPassati(T,top):tab==='rate'?viewRate(T,top):tab==='anno'?viewAnno(T,top):viewMese(T,top);
     var cats=allCats();
     document.getElementById('cats').innerHTML=cats.map(function(c){return '<option value="'+esc(c)+'">'}).join('');
